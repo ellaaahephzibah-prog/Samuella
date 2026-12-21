@@ -1,0 +1,6 @@
+{
+  "name": "VoiceDraft",
+  "description": "Turn live voice recordings or pasted transcripts into structured notes, creator threads, client emails, and study guides.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

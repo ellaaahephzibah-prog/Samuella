@@ -1,0 +1,1770 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VoiceDraft — Voice &amp; Transcript Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('voicedraft_theme');
+        if (t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #f6f6f3;
+      --surface: #ffffff;
+      --surface-alt: #fafaf7;
+      --sidebar: #fcfcfa;
+      --muted-bg: #f1f1ec;
+      --border: #e5e5df;
+      --border-strong: #d8d8d0;
+      --text: #151614;
+      --text-soft: #262724;
+      --text-muted: #686861;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --danger: #dc2626;
+      --danger-hover: #b91c1c;
+      --success: #15803d;
+      --success-bg: rgba(22, 163, 74, 0.12);
+      --success-border: rgba(22, 163, 74, 0.28);
+      --shadow-lg: 0 24px 60px rgba(15, 17, 21, 0.18);
+      --gate-bg: rgba(15, 17, 21, 0.42);
+      --gate-card: rgba(255, 255, 255, 0.96);
+      --font-display: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
+      --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    html.dark {
+      --bg: #0c0d0f;
+      --surface: #121418;
+      --surface-alt: #0e1014;
+      --sidebar: #0f1115;
+      --muted-bg: #191d24;
+      --border: #20242c;
+      --border-strong: #2e343e;
+      --text: #f2f3f5;
+      --text-soft: #dce0e6;
+      --text-muted: #8c93a1;
+      --accent: #2563eb;
+      --accent-hover: #3b82f6;
+      --danger: #dc2626;
+      --danger-hover: #b91c1c;
+      --success: #4ade80;
+      --success-bg: rgba(34, 197, 94, 0.15);
+      --success-border: rgba(34, 197, 94, 0.3);
+      --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.55);
+      --gate-bg: rgba(8, 10, 14, 0.62);
+      --gate-card: rgba(20, 22, 26, 0.96);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, textarea { font-family: inherit; }
+
+    .app-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .app-shell.locked {
+      pointer-events: none;
+      user-select: none;
+    }
+
+    /* Header */
+    .topbar {
+      height: 56px;
+      padding: 0 18px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .topbar-left, .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .brand svg { width: 26px; height: 26px; display: block; }
+
+    .sep { color: var(--border-strong); font-size: 16px; }
+
+    .title-input {
+      background: transparent;
+      border: none;
+      color: var(--text-soft);
+      font-size: 14px;
+      font-weight: 500;
+      padding: 5px 8px;
+      border-radius: 6px;
+      min-width: 120px;
+      max-width: 320px;
+      outline: none;
+      transition: background 150ms;
+    }
+
+    .title-input:hover, .title-input:focus { background: var(--muted-bg); }
+
+    .btn {
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: transparent;
+      color: var(--text-soft);
+      font-size: 13px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      text-decoration: none;
+      transition: background 150ms, border-color 150ms, color 150ms;
+    }
+
+    .btn:hover { background: var(--muted-bg); }
+
+    .btn-icon { width: 34px; padding: 0; }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+
+    .btn-dark {
+      background: var(--text);
+      border-color: var(--text);
+      color: var(--bg);
+      font-weight: 600;
+    }
+
+    .btn-dark:hover { opacity: 0.9; background: var(--text); }
+
+    .btn-record {
+      height: 38px;
+      padding: 0 15px;
+      font-size: 13.5px;
+      font-weight: 600;
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-record:hover { background: var(--accent-hover); }
+
+    .btn-record.recording {
+      background: var(--danger);
+      border-color: var(--danger);
+    }
+
+    .btn-record.recording:hover { background: var(--danger-hover); }
+
+    .pro-badge {
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 8px;
+      background: var(--success-bg);
+      border: 1px solid var(--success-border);
+      color: var(--success);
+      font-size: 12.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Layout Body */
+    .workspace {
+      flex: 1;
+      display: flex;
+      min-height: calc(100vh - 56px);
+    }
+
+    .sidebar {
+      width: 260px;
+      flex-shrink: 0;
+      background: var(--sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sidebar.hidden { display: none; }
+
+    .sidebar-search-wrap {
+      padding: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sidebar-search {
+      width: 100%;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: var(--muted-bg);
+      color: var(--text);
+      padding: 0 10px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .sidebar-search:focus { border-color: var(--accent); }
+
+    .sidebar-head {
+      padding: 12px 14px 6px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .draft-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0 8px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .draft-item {
+      padding: 9px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 140ms;
+      position: relative;
+    }
+
+    .draft-item:hover { background: var(--muted-bg); }
+    .draft-item.active { background: var(--muted-bg); }
+
+    .draft-item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .draft-item-title {
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--text);
+    }
+
+    .draft-item-meta {
+      margin-top: 3px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .draft-del {
+      opacity: 0;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 14px;
+      padding: 0 4px;
+      line-height: 1;
+    }
+
+    .draft-item:hover .draft-del, .draft-del:focus { opacity: 1; }
+    .draft-del:hover { color: var(--danger); }
+
+    .sidebar-foot {
+      padding: 12px 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .link-btn:hover { text-decoration: underline; }
+
+    /* Main Split */
+    .split {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-width: 0;
+    }
+
+    .pane {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .pane-input {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+    }
+
+    .pane-output { background: var(--surface-alt); }
+
+    .recorder-bar {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .recorder-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .timer {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--danger);
+      font-variant-numeric: tabular-nums;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .rec-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--danger);
+      animation: pulse 1.2s ease-in-out infinite;
+    }
+
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+    .waveform-box {
+      height: 58px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 4px 12px;
+      display: flex;
+      align-items: center;
+    }
+
+    #waveformCanvas { width: 100%; height: 48px; display: block; }
+
+    .inline-msg {
+      margin: 8px 0 0;
+      font-size: 12.5px;
+      color: var(--danger);
+      line-height: 1.4;
+    }
+
+    .inline-note {
+      margin: 8px 0 0;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .editor-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 16px 20px;
+      min-height: 300px;
+    }
+
+    .editor-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .editor-meta label { font-weight: 600; color: var(--text-soft); }
+
+    #transcriptInput {
+      flex: 1;
+      width: 100%;
+      min-height: 260px;
+      resize: none;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    #interimLine {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      font-size: 13.5px;
+      font-style: italic;
+      color: var(--text-muted);
+    }
+
+    /* Output pane */
+    .output-toolbar {
+      padding: 13px 18px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 9px;
+      background: var(--muted-bg);
+      gap: 2px;
+    }
+
+    .seg-btn {
+      height: 30px;
+      padding: 0 11px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 140ms, color 140ms;
+    }
+
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    .output-subbar {
+      padding: 9px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .output-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 24px 40px;
+    }
+
+    .doc { max-width: 68ch; }
+    .doc h2 { font-family: var(--font-display); font-size: 22px; font-weight: 600; margin: 0 0 6px; letter-spacing: -0.02em; }
+    .doc h3 { font-family: var(--font-display); font-size: 15px; font-weight: 600; margin: 22px 0 8px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .doc h4 { font-family: var(--font-mono); font-size: 12px; font-weight: 500; color: var(--accent); margin: 18px 0 6px; padding-top: 12px; border-top: 1px solid var(--border); }
+    .doc p { font-size: 14.5px; line-height: 1.68; margin: 6px 0; color: var(--text-soft); }
+    .doc p.doc-meta { font-size: 12.5px; color: var(--text-muted); margin-bottom: 14px; }
+    .doc p.doc-subject { font-weight: 600; color: var(--text); margin-bottom: 2px; }
+    .doc p.doc-alt-subject { font-size: 13.5px; color: var(--text-muted); padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--border); }
+    .doc ul { margin: 8px 0; padding-left: 20px; }
+    .doc li { font-size: 14.5px; line-height: 1.62; margin: 5px 0; color: var(--text-soft); }
+    .doc ul.checklist { list-style: none; padding-left: 0; }
+    .doc ul.checklist li { display: flex; align-items: flex-start; gap: 9px; }
+    .doc ul.checklist input[type="checkbox"] { margin-top: 4px; accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; }
+    .doc pre { font-family: var(--font-mono); font-size: 13px; line-height: 1.65; white-space: pre-wrap; word-break: break-word; margin: 0; color: var(--text-soft); }
+
+    .empty-state {
+      min-height: 260px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      max-width: 340px;
+      margin: 0 auto;
+    }
+
+    .empty-state h3 { font-family: var(--font-display); font-size: 17px; margin: 0 0 8px; }
+    .empty-state p { font-size: 13.5px; color: var(--text-muted); line-height: 1.55; margin: 0 0 16px; }
+
+    /* Mobile tab bar */
+    .mobile-tabs {
+      display: none;
+      padding: 8px;
+      gap: 6px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* Full-Screen Frosted-Glass Selar Access Gate */
+    .gate-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: var(--gate-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-y: auto;
+      opacity: 1;
+      transition: opacity 320ms cubic-bezier(0.16, 1, 0.3, 1), transform 320ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .gate-overlay.closing { opacity: 0; transform: scale(1.015); pointer-events: none; }
+    .gate-overlay.hidden { display: none; }
+
+    .gate-card {
+      width: 100%;
+      max-width: 490px;
+      background: var(--gate-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 30px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .gate-card.shake { animation: shake 320ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both; }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+
+    .gate-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 22px;
+    }
+
+    .gate-status { font-size: 12px; color: var(--text-muted); font-weight: 500; }
+
+    .gate-title {
+      font-family: var(--font-display);
+      font-size: 27px;
+      font-weight: 600;
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+      margin: 0 0 10px;
+      text-wrap: balance;
+    }
+
+    .gate-desc {
+      font-size: 14.5px;
+      line-height: 1.6;
+      color: var(--text-muted);
+      margin: 0 0 20px;
+    }
+
+    .feature-list {
+      list-style: none;
+      margin: 0 0 22px;
+      padding: 16px 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .feature-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: var(--text-soft);
+    }
+
+    .check-mark {
+      color: var(--success);
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .selar-cta {
+      width: 100%;
+      height: 44px;
+      border-radius: 9px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 14.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: background 150ms;
+    }
+
+    .selar-cta:hover { background: var(--accent-hover); }
+
+    .divider-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 20px 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .divider-row::before, .divider-row::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .code-form { display: flex; gap: 8px; }
+
+    .code-input {
+      flex: 1;
+      height: 44px;
+      padding: 0 13px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 150ms;
+    }
+
+    .code-input::placeholder { font-family: var(--font-sans); color: var(--text-muted); }
+    .code-input:focus { border-color: var(--accent); }
+    .code-input.error { border-color: var(--danger); }
+
+    .gate-error {
+      margin: 8px 0 0;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--danger);
+      min-height: 18px;
+    }
+
+    .gate-foot {
+      margin: 14px 0 0;
+      font-size: 12px;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    /* Pricing Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal-backdrop.hidden { display: none; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 450px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 26px;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 32px;
+      height: 32px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .modal-close:hover { background: var(--muted-bg); color: var(--text); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      padding: 10px 16px;
+      border-radius: 10px;
+      background: var(--text);
+      color: var(--bg);
+      font-size: 13.5px;
+      font-weight: 500;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 200ms ease, transform 200ms ease;
+    }
+
+    .toast.show { opacity: 1; transform: translate(-50%, -4px); }
+
+    @media (max-width: 1024px) {
+      .sidebar { display: none !important; }
+      .split { grid-template-columns: 1fr; }
+      .mobile-tabs { display: flex; }
+      .pane-input.mob-hidden, .pane-output.mob-hidden { display: none; }
+      .pane-input { border-right: none; }
+      .title-input, .sep { display: none; }
+    }
+
+    @media (max-width: 520px) {
+      .code-form { flex-direction: column; }
+      .hide-sm { display: none; }
+      .gate-card { padding: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="appShell" class="app-shell locked">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="toggleSidebarBtn" class="btn btn-icon hide-sm" type="button" title="Toggle drafts sidebar" aria-label="Toggle drafts sidebar">&#9776;</button>
+        <div class="brand">
+          <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect width="32" height="32" rx="8" fill="#1D4ED8"></rect>
+            <rect x="7" y="13" width="2.6" height="6" rx="1.3" fill="#FFFFFF"></rect>
+            <rect x="11.6" y="8" width="2.6" height="16" rx="1.3" fill="#FFFFFF"></rect>
+            <rect x="16.2" y="11" width="2.6" height="10" rx="1.3" fill="#FFFFFF"></rect>
+            <rect x="20.8" y="6.5" width="2.6" height="19" rx="1.3" fill="#FFFFFF"></rect>
+            <circle cx="25.2" cy="16" r="1.4" fill="#93C5FD"></circle>
+          </svg>
+          <span>VoiceDraft</span>
+        </div>
+        <span class="sep" aria-hidden="true">/</span>
+        <input id="draftTitleInput" class="title-input" type="text" placeholder="Untitled Draft" aria-label="Draft title" />
+      </div>
+
+      <div class="topbar-right">
+        <button id="newDraftBtn" class="btn" type="button">+ <span class="hide-sm">New Draft</span></button>
+        <button id="themeToggleBtn" class="btn btn-icon" type="button" title="Toggle light/dark mode" aria-label="Toggle theme">&#9790;</button>
+        <button id="headerProBtn" class="btn btn-primary" type="button">Upgrade to Pro</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside id="sidebar" class="sidebar">
+        <div class="sidebar-search-wrap">
+          <input id="searchDraftsInput" class="sidebar-search" type="text" placeholder="Search saved drafts..." aria-label="Search saved drafts" />
+        </div>
+        <div class="sidebar-head">
+          <span>Saved Drafts</span>
+          <span id="draftCount">0</span>
+        </div>
+        <div id="draftList" class="draft-list"></div>
+        <div class="sidebar-foot">
+          <span>Saved locally</span>
+          <button id="openPricingLink" class="link-btn" type="button">License</button>
+        </div>
+      </aside>
+
+      <div style="flex:1; display:flex; flex-direction:column; min-width:0;">
+        <div class="mobile-tabs">
+          <button id="mobInputTab" class="btn btn-dark" style="flex:1" type="button">Transcript</button>
+          <button id="mobOutputTab" class="btn" style="flex:1" type="button">Formatted Output</button>
+        </div>
+
+        <main class="split">
+          <section id="paneInput" class="pane pane-input">
+            <div class="recorder-bar">
+              <div class="recorder-actions">
+                <div style="display:flex; align-items:center; gap:10px;">
+                  <button id="recordBtn" class="btn btn-record" type="button">Start Recording</button>
+                  <span id="recordTimer" class="timer" style="display:none;"><span class="rec-dot"></span><span id="timerText">00:00</span></span>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <button id="sampleBtn" class="btn" type="button">Try Sample Audio Transcript</button>
+                  <button id="clearBtn" class="btn btn-icon" type="button" title="Clear transcript" aria-label="Clear transcript">&#8634;</button>
+                </div>
+              </div>
+              <div class="waveform-box">
+                <canvas id="waveformCanvas"></canvas>
+              </div>
+              <p id="micError" class="inline-msg" style="display:none;" role="alert"></p>
+              <p id="speechNotice" class="inline-note" style="display:none;">Live voice transcription requires Chrome, Edge, or Safari. You can paste any transcript below to format it instantly.</p>
+            </div>
+
+            <div class="editor-wrap">
+              <div class="editor-meta">
+                <label for="transcriptInput">Source Transcript</label>
+                <span id="transcriptStats">0 words · 0 min read · Auto-saved</span>
+              </div>
+              <textarea id="transcriptInput" placeholder="Click Start Recording to dictate continuously, paste a raw transcript here, or click Try Sample Audio Transcript above..."></textarea>
+              <div id="interimLine" style="display:none;"></div>
+            </div>
+          </section>
+
+          <section id="paneOutput" class="pane pane-output mob-hidden">
+            <div class="output-toolbar">
+              <div class="segmented" role="tablist" aria-label="Output templates">
+                <button class="seg-btn active" data-template="notes" type="button">Notes</button>
+                <button class="seg-btn" data-template="thread" type="button">Thread</button>
+                <button class="seg-btn" data-template="email" type="button">Email</button>
+                <button class="seg-btn" data-template="study" type="button">Study Guide</button>
+              </div>
+
+              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                <div class="segmented">
+                  <button id="viewPreviewBtn" class="seg-btn active" type="button">Preview</button>
+                  <button id="viewRawBtn" class="seg-btn" type="button">Raw</button>
+                </div>
+                <button id="copyBtn" class="btn" type="button">Copy</button>
+                <button id="exportMdBtn" class="btn" type="button">Export .md</button>
+                <button id="exportTxtBtn" class="btn btn-dark" type="button">Download .txt</button>
+              </div>
+            </div>
+
+            <div class="output-subbar">
+              <span id="templateDesc">Executive summary, key points, action items, and open questions.</span>
+              <span id="outputWords">0 words out</span>
+            </div>
+
+            <div id="outputContainer" class="output-body"></div>
+          </section>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-Screen Frosted-Glass Selar Access Gate -->
+  <div id="accessGate" class="gate-overlay" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+    <div id="gateCard" class="gate-card">
+      <div class="gate-head">
+        <div class="brand" style="font-size:20px;">
+          <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="width:32px;height:32px;">
+            <rect width="32" height="32" rx="8" fill="#1D4ED8"></rect>
+            <rect x="7" y="13" width="2.6" height="6" rx="1.3" fill="#FFFFFF"></rect>
+            <rect x="11.6" y="8" width="2.6" height="16" rx="1.3" fill="#FFFFFF"></rect>
+            <rect x="16.2" y="11" width="2.6" height="10" rx="1.3" fill="#FFFFFF"></rect>
+            <rect x="20.8" y="6.5" width="2.6" height="19" rx="1.3" fill="#FFFFFF"></rect>
+            <circle cx="25.2" cy="16" r="1.4" fill="#93C5FD"></circle>
+          </svg>
+          <span>VoiceDraft</span>
+        </div>
+        <span class="gate-status">Pro Access Required</span>
+      </div>
+
+      <h1 id="gateTitle" class="gate-title">Turn spoken thoughts into structured drafts in seconds.</h1>
+      <p class="gate-desc">Unlock the complete VoiceDraft workspace for live browser transcription, instant formatting templates, persistent local drafts, and clean file exports.</p>
+
+      <ul class="feature-list">
+        <li><span class="check-mark">&#10003;</span><span>Continuous live voice transcription with real-time waveform visualizer</span></li>
+        <li><span class="check-mark">&#10003;</span><span>4 client-side templates: Structured Notes, Creator Thread, Client Email, Study Guide</span></li>
+        <li><span class="check-mark">&#10003;</span><span>Auto-saved local drafts workspace with instant search and switching</span></li>
+        <li><span class="check-mark">&#10003;</span><span>One-click Export .md and Download .txt plus clipboard copy</span></li>
+        <li><span class="check-mark">&#10003;</span><span>Dedicated light and dark studio themes</span></li>
+      </ul>
+
+      <a class="selar-cta" href="https://selar.com/767n57i977" target="_blank" rel="noopener noreferrer">Pay on Selar &rarr;</a>
+
+      <div class="divider-row">Already purchased? Enter access code</div>
+
+      <form id="unlockForm" class="code-form" novalidate>
+        <input id="accessCodeInput" class="code-input" type="text" placeholder="Enter your access code" autocomplete="off" spellcheck="false" aria-label="Access code" />
+        <button class="btn btn-dark" style="height:44px; padding:0 20px; font-size:14px;" type="submit">Unlock App</button>
+      </form>
+      <p id="gateError" class="gate-error" role="alert"></p>
+      <p class="gate-foot">One-time lifetime access · Local browser storage · Instant unlock after purchase</p>
+    </div>
+  </div>
+
+  <!-- Pricing / Pro Modal -->
+  <div id="pricingModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pricingTitle">
+    <div class="modal-card">
+      <button id="closePricingBtn" class="modal-close" type="button" aria-label="Close modal">&times;</button>
+      <div style="display:flex; align-items:center; gap:10px; margin-bottom:16px;">
+        <div class="brand">
+          <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect width="32" height="32" rx="8" fill="#1D4ED8"></rect>
+            <rect x="7" y="13" width="2.6" height="6" rx="1.3" fill="#FFFFFF"></rect>
+            <rect x="11.6" y="8" width="2.6" height="16" rx="1.3" fill="#FFFFFF"></rect>
+            <rect x="16.2" y="11" width="2.6" height="10" rx="1.3" fill="#FFFFFF"></rect>
+            <rect x="20.8" y="6.5" width="2.6" height="19" rx="1.3" fill="#FFFFFF"></rect>
+            <circle cx="25.2" cy="16" r="1.4" fill="#93C5FD"></circle>
+          </svg>
+          <span>VoiceDraft Pro</span>
+        </div>
+        <span class="pro-badge" style="height:26px; font-size:11.5px; cursor:default;">&#10003; Pro Active</span>
+      </div>
+      <h2 id="pricingTitle" class="gate-title" style="font-size:23px;">Your lifetime license is active.</h2>
+      <p class="gate-desc">Every transcription, template, draft history, and export tool is unlocked in this browser.</p>
+      <ul class="feature-list">
+        <li><span class="check-mark">&#10003;</span><span>Unlimited continuous live voice transcription &amp; waveform</span></li>
+        <li><span class="check-mark">&#10003;</span><span>All 4 templates: Notes, Thread, Email &amp; Study Guide</span></li>
+        <li><span class="check-mark">&#10003;</span><span>Unlimited auto-saved drafts with Export .md and Download .txt</span></li>
+      </ul>
+      <a class="selar-cta" href="https://selar.com/767n57i977" target="_blank" rel="noopener noreferrer" style="margin-bottom:10px;">Pay on Selar &rarr;</a>
+      <button id="backToWorkBtn" class="btn" style="width:100%; height:40px;" type="button">Back to Workspace</button>
+      <div style="margin-top:16px; padding-top:12px; border-top:1px solid var(--border); display:flex; justify-content:space-between; font-size:12px; color:var(--text-muted);">
+        <span>Stored locally on this browser</span>
+        <button id="lockWorkspaceBtn" class="link-btn" style="color:var(--text-muted);" type="button">Lock workspace</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const SELAR_URL = 'https://selar.com/767n57i977';
+      const UNLOCK_CODE = 'VD-VIP-2026';
+      const UNLOCK_KEY = 'voicedraft_pro_unlocked';
+      const DRAFTS_KEY = 'voicedraft_drafts_v1';
+      const ACTIVE_KEY = 'voicedraft_active_draft_id';
+      const THEME_KEY = 'voicedraft_theme';
+
+      const TEMPLATE_META = {
+        notes: { label: 'Notes', desc: 'Executive summary, key points, action items, and open questions.', suffix: 'structured-notes' },
+        thread: { label: 'Thread', desc: 'Hook-first social posts ready to publish as a numbered thread.', suffix: 'creator-thread' },
+        email: { label: 'Email', desc: 'Polished follow-up email with subject lines, summary, and next steps.', suffix: 'client-email' },
+        study: { label: 'Study Guide', desc: 'Core concepts, key highlights, review prompts, and recap sheet.', suffix: 'study-guide' }
+      };
+
+      const SAMPLE_TRANSCRIPT = `Alright, quick recap from our Q1 product sync with Maya and David. First big takeaway: onboarding completion jumped from 41% to 63% after we trimmed the setup flow from six steps down to two. Users are reaching their first saved draft in under ninety seconds now, which is huge for week-one retention.
+
+Second, we need to fix the mobile export issue before Friday. David is going to audit how Safari handles Blob downloads on iOS and push a clean fallback by Wednesday afternoon. Maya will send over the updated onboarding copy and revised pricing FAQ by Thursday morning so we can review them together before the release.
+
+One important decision: we are keeping the Pro workspace as a single clean surface instead of splitting templates into separate pages. Customers told us they record once and immediately toggle between Structured Notes, Creator Thread, and Client Email without losing their place.
+
+Open question for next week: should we add custom email signatures inside the Client Email formatter, or keep exports completely neutral so teams can paste straight into Gmail and Outlook? Also remember to share the launch timeline with our early beta group by Tuesday so nobody is caught off guard.`;
+
+      // State
+      let isUnlocked = safeGet(UNLOCK_KEY) === 'true';
+      let drafts = loadDrafts();
+      let activeId = safeGet(ACTIVE_KEY) || drafts[0].id;
+      let viewMode = 'preview';
+      let searchQuery = '';
+      let isRecording = false;
+      let interimText = '';
+      let recSeconds = 0;
+      let timerId = null;
+      let recognition = null;
+      let keepRecording = false;
+      let audioCtx = null;
+      let audioStream = null;
+      let analyser = null;
+      let speechPulse = 0;
+      let toastTimer = null;
+
+      // DOM
+      const appShell = document.getElementById('appShell');
+      const accessGate = document.getElementById('accessGate');
+      const gateCard = document.getElementById('gateCard');
+      const unlockForm = document.getElementById('unlockForm');
+      const accessCodeInput = document.getElementById('accessCodeInput');
+      const gateError = document.getElementById('gateError');
+      const headerProBtn = document.getElementById('headerProBtn');
+      const pricingModal = document.getElementById('pricingModal');
+      const closePricingBtn = document.getElementById('closePricingBtn');
+      const backToWorkBtn = document.getElementById('backToWorkBtn');
+      const lockWorkspaceBtn = document.getElementById('lockWorkspaceBtn');
+      const openPricingLink = document.getElementById('openPricingLink');
+      const sidebar = document.getElementById('sidebar');
+      const toggleSidebarBtn = document.getElementById('toggleSidebarBtn');
+      const searchDraftsInput = document.getElementById('searchDraftsInput');
+      const draftList = document.getElementById('draftList');
+      const draftCount = document.getElementById('draftCount');
+      const draftTitleInput = document.getElementById('draftTitleInput');
+      const newDraftBtn = document.getElementById('newDraftBtn');
+      const themeToggleBtn = document.getElementById('themeToggleBtn');
+      const recordBtn = document.getElementById('recordBtn');
+      const recordTimer = document.getElementById('recordTimer');
+      const timerText = document.getElementById('timerText');
+      const sampleBtn = document.getElementById('sampleBtn');
+      const clearBtn = document.getElementById('clearBtn');
+      const micError = document.getElementById('micError');
+      const speechNotice = document.getElementById('speechNotice');
+      const transcriptInput = document.getElementById('transcriptInput');
+      const transcriptStats = document.getElementById('transcriptStats');
+      const interimLine = document.getElementById('interimLine');
+      const templateDesc = document.getElementById('templateDesc');
+      const outputWords = document.getElementById('outputWords');
+      const outputContainer = document.getElementById('outputContainer');
+      const viewPreviewBtn = document.getElementById('viewPreviewBtn');
+      const viewRawBtn = document.getElementById('viewRawBtn');
+      const copyBtn = document.getElementById('copyBtn');
+      const exportMdBtn = document.getElementById('exportMdBtn');
+      const exportTxtBtn = document.getElementById('exportTxtBtn');
+      const mobInputTab = document.getElementById('mobInputTab');
+      const mobOutputTab = document.getElementById('mobOutputTab');
+      const paneInput = document.getElementById('paneInput');
+      const paneOutput = document.getElementById('paneOutput');
+      const toastEl = document.getElementById('toast');
+      const canvas = document.getElementById('waveformCanvas');
+
+      function safeGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+      function safeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+      function safeRemove(k) { try { localStorage.removeItem(k); } catch (e) {} }
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 3200);
+      }
+
+      function countWords(text) {
+        const t = (text || '').trim();
+        return t ? t.split(/\s+/).length : 0;
+      }
+
+      function deriveTitle(text) {
+        const clean = (text || '').replace(/\s+/g, ' ').trim();
+        if (!clean) return 'Untitled Draft';
+        const first = (clean.split(/(?<=[.!?])\s+/)[0] || clean)
+          .replace(/^(alright|okay|ok|hey|so|well|quick recap|note to self)[,\s:-]+/i, '')
+          .replace(/[.!?]+$/, '').trim();
+        if (!first) return 'Untitled Draft';
+        const words = first.split(/\s+/);
+        const clipped = words.slice(0, 7).join(' ');
+        return clipped.charAt(0).toUpperCase() + clipped.slice(1) + (words.length > 7 ? '...' : '');
+      }
+
+      function loadDrafts() {
+        try {
+          const raw = safeGet(DRAFTS_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length) return parsed;
+          }
+        } catch (e) {}
+        return [{
+          id: 'draft_starter_sync',
+          title: 'Q1 product sync with Maya and David',
+          transcript: SAMPLE_TRANSCRIPT,
+          template: 'notes',
+          updatedAt: Date.now() - 600000
+        }];
+      }
+
+      function saveDrafts() {
+        safeSet(DRAFTS_KEY, JSON.stringify(drafts));
+        safeSet(ACTIVE_KEY, activeId);
+      }
+
+      function getActive() {
+        return drafts.find(d => d.id === activeId) || drafts[0];
+      }
+
+      function relativeTime(ts) {
+        const sec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+        if (sec < 15) return 'Just now';
+        if (sec < 60) return sec + 's ago';
+        const min = Math.floor(sec / 60);
+        if (min < 60) return min + 'm ago';
+        const hr = Math.floor(min / 60);
+        if (hr < 24) return hr + 'h ago';
+        return Math.floor(hr / 24) + 'd ago';
+      }
+
+      // Formatting Engine
+      function ensurePeriod(s) {
+        const t = s.trim();
+        return !t ? '' : /[.!?]$/.test(t) ? t : t + '.';
+      }
+
+      function splitSentences(text) {
+        return text.replace(/\r\n/g, '\n').trim().split(/\n+/).flatMap(b => {
+          const parts = b.trim().match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [];
+          return parts.map(ensurePeriod).filter(Boolean);
+        });
+      }
+
+      function extractActions(sentences) {
+        const re = /\b(need to|needs to|must|should|will|going to|remember to|follow up|send over|audit|fix|review|share|schedule|draft|update|by (monday|tuesday|wednesday|thursday|friday|tomorrow|next week))\b/i;
+        const hits = sentences.filter(s => !s.endsWith('?') && re.test(s));
+        return hits.length ? hits.slice(0, 6) : sentences.slice(0, 3).map(s => 'Follow up on: ' + s);
+      }
+
+      function extractQuestions(sentences) {
+        return sentences.filter(s => s.includes('?') || /\b(open question|should we|whether to)\b/i.test(s));
+      }
+
+      function extractKeywords(text, limit) {
+        const stop = new Set(['about','after','again','alright','because','before','being','between','could','first','going','instead','maybe','needs','never','other','quick','really','remember','right','second','should','since','still','their','there','these','things','think','those','through','under','which','while','would','without','from','have','been','also']);
+        const counts = new Map();
+        (text.toLowerCase().match(/\b[a-z]{5,}\b/g) || []).forEach(w => {
+          if (!stop.has(w)) counts.set(w, (counts.get(w) || 0) + 1);
+        });
+        return Array.from(counts.entries()).sort((a, b) => b[1] - a[1] || b[0].length - a[0].length).slice(0, limit).map(([w]) => w.charAt(0).toUpperCase() + w.slice(1));
+      }
+
+      function formatOutput(transcript, template, title) {
+        const clean = (transcript || '').trim();
+        if (!clean) return '';
+        const sentences = splitSentences(clean);
+        if (!sentences.length) return '';
+        const docTitle = (title && title.trim() !== 'Untitled Draft') ? title.trim() : deriveTitle(clean);
+        const dateLabel = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+        const actions = extractActions(sentences);
+        const questions = extractQuestions(sentences);
+        const keywords = extractKeywords(clean, 5);
+        const words = countWords(clean);
+
+        if (template === 'notes') {
+          const lines = [
+            '# ' + docTitle, '',
+            'Date: ' + dateLabel + ' | Length: ' + words + ' words | Format: Structured Notes', '',
+            '## Executive Summary', sentences.slice(0, 2).join(' '), '',
+            '## Key Takeaways', ...sentences.filter(s => !questions.includes(s)).slice(0, 6).map(s => '- ' + s), '',
+            '## Action Items', ...actions.map(a => '- [ ] ' + a)
+          ];
+          if (questions.length) lines.push('', '## Open Questions', ...questions.map(q => '- ' + q));
+          if (keywords.length) lines.push('', '## Topics Covered', keywords.join(' · '));
+          return lines.join('\n');
+        }
+
+        if (template === 'thread') {
+          const posts = ['Here is the quick breakdown on ' + docTitle.toLowerCase() + ':\n\n' + sentences[0] + '\n\nA concise thread on what matters most:'];
+          let buf = '';
+          sentences.slice(1).forEach(s => {
+            const next = buf ? buf + '\n\n' + s : s;
+            if (next.length <= 240) buf = next;
+            else { if (buf) posts.push(buf); buf = s.slice(0, 240); }
+          });
+          if (buf) posts.push(buf);
+          const total = posts.length + 1;
+          const out = ['# Creator Thread: ' + docTitle, ''];
+          posts.forEach((p, i) => out.push('### Post ' + (i + 1) + '/' + total, p, ''));
+          out.push('### Post ' + total + '/' + total, 'Key takeaway: focus on clarity and execution over complexity.\n\nSave this thread for reference.');
+          return out.join('\n');
+        }
+
+        if (template === 'email') {
+          const lines = [
+            'Subject: Recap & Next Steps — ' + docTitle,
+            'Alt Subject: Quick update: ' + docTitle, '',
+            'Hi [Name],', '',
+            'Thanks for the time today. Here is a quick summary of what we covered and what comes next.', '',
+            '## Summary', sentences[0], '',
+            '## Next Steps', ...actions.slice(0, 5).map(a => '- ' + a)
+          ];
+          if (questions.length) lines.push('', '## Open Question to Confirm', ...questions.map(q => '- ' + q));
+          lines.push('', 'Let me know if I missed anything before we move forward.', '', 'Best regards,', '[Your Name]');
+          return lines.join('\n');
+        }
+
+        const lines = [
+          '# Study Guide: ' + docTitle, '',
+          'Generated: ' + dateLabel + ' | Source Length: ' + words + ' words', '',
+          '## Core Concepts',
+          ...keywords.map(k => {
+            const match = sentences.find(s => s.toLowerCase().includes(k.toLowerCase()));
+            return '- ' + k + ': ' + (match || 'Core theme referenced in this recording.');
+          }), '',
+          '## High-Value Facts & Takeaways',
+          ...sentences.slice(0, 5).map(s => '- ' + s), '',
+          '## Self-Test Review Questions',
+          '1. What is the main takeaway regarding ' + (keywords[0] || 'this topic').toLowerCase() + '?',
+          '2. Summarize the primary decision or outcome in your own words.',
+          '3. Which concrete action follows directly from this material?',
+          questions[0] ? '4. Open prompt: ' + questions[0] : '4. What edge case remains unanswered in this transcript?', '',
+          '## One-Paragraph Recap', sentences.slice(0, 3).join(' ')
+        ];
+        return lines.join('\n');
+      }
+
+      // Safe DOM Rendering (no innerHTML injection)
+      function renderFormattedOutput(md) {
+        outputContainer.textContent = '';
+        if (!md) {
+          const box = document.createElement('div');
+          box.className = 'empty-state';
+          const h = document.createElement('h3');
+          h.textContent = 'Your formatted draft appears here';
+          const p = document.createElement('p');
+          p.textContent = 'Record your voice, paste a raw transcript on the left, or load a sample meeting recap to preview all four templates instantly.';
+          const btn = document.createElement('button');
+          btn.className = 'btn btn-primary';
+          btn.type = 'button';
+          btn.textContent = 'Try Sample Audio Transcript';
+          btn.onclick = loadSample;
+          box.append(h, p, btn);
+          outputContainer.appendChild(box);
+          return;
+        }
+
+        const doc = document.createElement('div');
+        doc.className = 'doc';
+
+        if (viewMode === 'raw') {
+          const pre = document.createElement('pre');
+          pre.textContent = md;
+          doc.appendChild(pre);
+          outputContainer.appendChild(doc);
+          return;
+        }
+
+        let currentList = null;
+        md.split('\n').forEach(raw => {
+          const line = raw.trim();
+          if (!line) { currentList = null; return; }
+          if (line.startsWith('- [ ] ')) {
+            if (!currentList || currentList.className !== 'checklist') {
+              currentList = document.createElement('ul');
+              currentList.className = 'checklist';
+              doc.appendChild(currentList);
+            }
+            const li = document.createElement('li');
+            const cb = document.createElement('input');
+            cb.type = 'checkbox';
+            const span = document.createElement('span');
+            span.textContent = line.slice(6);
+            cb.onchange = () => { span.style.textDecoration = cb.checked ? 'line-through' : 'none'; span.style.opacity = cb.checked ? '0.55' : '1'; };
+            li.append(cb, span);
+            currentList.appendChild(li);
+            return;
+          }
+          if (line.startsWith('- ')) {
+            if (!currentList || currentList.className === 'checklist') {
+              currentList = document.createElement('ul');
+              doc.appendChild(currentList);
+            }
+            const li = document.createElement('li');
+            li.textContent = line.slice(2);
+            currentList.appendChild(li);
+            return;
+          }
+          currentList = null;
+          if (line.startsWith('# ')) {
+            const el = document.createElement('h2'); el.textContent = line.slice(2); doc.appendChild(el);
+          } else if (line.startsWith('## ')) {
+            const el = document.createElement('h3'); el.textContent = line.slice(3); doc.appendChild(el);
+          } else if (line.startsWith('### ')) {
+            const el = document.createElement('h4'); el.textContent = line.slice(4); doc.appendChild(el);
+          } else {
+            const p = document.createElement('p');
+            if (line.startsWith('Date: ') || line.startsWith('Generated: ')) { p.className = 'doc-meta'; p.textContent = line.replace(/\|/g, '·'); }
+            else if (line.startsWith('Subject: ')) { p.className = 'doc-subject'; p.textContent = line; }
+            else if (line.startsWith('Alt Subject: ')) { p.className = 'doc-alt-subject'; p.textContent = line; }
+            else p.textContent = line;
+            doc.appendChild(p);
+          }
+        });
+        outputContainer.appendChild(doc);
+      }
+
+      function renderDraftList() {
+        const q = searchQuery.trim().toLowerCase();
+        const filtered = q ? drafts.filter(d => d.title.toLowerCase().includes(q) || d.transcript.toLowerCase().includes(q)) : drafts;
+        draftCount.textContent = String(filtered.length);
+        draftList.textContent = '';
+
+        filtered.forEach(d => {
+          const item = document.createElement('div');
+          item.className = 'draft-item' + (d.id === activeId ? ' active' : '');
+          item.onclick = () => { activeId = d.id; saveDrafts(); renderAll(); };
+
+          const row = document.createElement('div');
+          row.className = 'draft-item-row';
+          const title = document.createElement('span');
+          title.className = 'draft-item-title';
+          title.textContent = d.title || 'Untitled Draft';
+
+          const del = document.createElement('button');
+          del.className = 'draft-del';
+          del.type = 'button';
+          del.textContent = '×';
+          del.title = 'Delete draft';
+          del.onclick = (e) => {
+            e.stopPropagation();
+            if (drafts.length === 1) {
+              drafts = [{ id: 'draft_' + Date.now(), title: 'Untitled Draft', transcript: '', template: d.template, updatedAt: Date.now() }];
+              activeId = drafts[0].id;
+            } else {
+              drafts = drafts.filter(x => x.id !== d.id);
+              if (activeId === d.id) activeId = drafts[0].id;
+            }
+            saveDrafts();
+            renderAll();
+            showToast('Draft deleted.');
+          };
+
+          row.append(title, del);
+          const meta = document.createElement('div');
+          meta.className = 'draft-item-meta';
+          meta.textContent = (TEMPLATE_META[d.template]?.label || 'Notes') + ' · ' + countWords(d.transcript) + ' words · ' + relativeTime(d.updatedAt);
+
+          item.append(row, meta);
+          draftList.appendChild(item);
+        });
+      }
+
+      function renderAll() {
+        const d = getActive();
+        activeId = d.id;
+        draftTitleInput.value = d.title || '';
+        transcriptInput.value = d.transcript || '';
+
+        const combined = interimText ? (d.transcript + (d.transcript && !/\s$/.test(d.transcript) ? ' ' : '') + interimText) : d.transcript;
+        const wc = countWords(combined);
+        transcriptStats.textContent = wc + ' words · ' + (wc ? Math.max(1, Math.ceil(wc / 200)) : 0) + ' min read · Auto-saved';
+
+        document.querySelectorAll('[data-template]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.template === d.template);
+        });
+        templateDesc.textContent = TEMPLATE_META[d.template]?.desc || '';
+
+        const formatted = formatOutput(combined, d.template, d.title);
+        outputWords.textContent = countWords(formatted) + ' words out';
+        renderFormattedOutput(formatted);
+        renderDraftList();
+      }
+
+      function syncUnlockUI() {
+        if (isUnlocked) {
+          appShell.classList.remove('locked');
+          accessGate.classList.add('hidden');
+          headerProBtn.className = 'pro-badge';
+          headerProBtn.textContent = '✓ Pro Active';
+        } else {
+          appShell.classList.add('locked');
+          accessGate.classList.remove('hidden', 'closing');
+          headerProBtn.className = 'btn btn-primary';
+          headerProBtn.textContent = 'Upgrade to Pro';
+        }
+      }
+
+      function loadSample() {
+        const d = getActive();
+        d.title = 'Q1 product sync with Maya and David';
+        d.transcript = SAMPLE_TRANSCRIPT;
+        d.updatedAt = Date.now();
+        saveDrafts();
+        renderAll();
+        showToast('Sample transcript loaded and formatted.');
+      }
+
+      // Download helper
+      function downloadFile(content, filename, mime) {
+        const blob = new Blob([content], { type: mime + ';charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function slug(str) {
+        return (str || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48) || 'voicedraft';
+      }
+
+      // Theme sync
+      function updateThemeIcon() {
+        themeToggleBtn.innerHTML = document.documentElement.classList.contains('dark') ? '&#9728;' : '&#9790;';
+      }
+      updateThemeIcon();
+
+      themeToggleBtn.onclick = () => {
+        const dark = document.documentElement.classList.toggle('dark');
+        safeSet(THEME_KEY, dark ? 'dark' : 'light');
+        updateThemeIcon();
+      };
+
+      // Unlock Gate Handling
+      unlockForm.onsubmit = (e) => {
+        e.preventDefault();
+        const val = accessCodeInput.value.trim().toUpperCase();
+        if (!val) {
+          gateError.textContent = 'Please enter your access code to unlock VoiceDraft.';
+          accessCodeInput.classList.add('error');
+          gateCard.classList.remove('shake');
+          void gateCard.offsetWidth;
+          gateCard.classList.add('shake');
+          return;
+        }
+        if (val !== UNLOCK_CODE) {
+          gateError.textContent = 'Invalid access code. Please check your Selar receipt and try again.';
+          accessCodeInput.classList.add('error');
+          gateCard.classList.remove('shake');
+          void gateCard.offsetWidth;
+          gateCard.classList.add('shake');
+          return;
+        }
+        gateError.textContent = '';
+        accessCodeInput.classList.remove('error');
+        accessGate.classList.add('closing');
+        setTimeout(() => {
+          isUnlocked = true;
+          safeSet(UNLOCK_KEY, 'true');
+          syncUnlockUI();
+          showToast('Pro unlocked. Welcome to VoiceDraft.');
+        }, 320);
+      };
+
+      accessCodeInput.oninput = () => {
+        gateError.textContent = '';
+        accessCodeInput.classList.remove('error');
+      };
+
+      // Modal
+      headerProBtn.onclick = () => {
+        if (isUnlocked) pricingModal.classList.remove('hidden');
+        else window.open(SELAR_URL, '_blank', 'noopener,noreferrer');
+      };
+      openPricingLink.onclick = () => pricingModal.classList.remove('hidden');
+      closePricingBtn.onclick = () => pricingModal.classList.add('hidden');
+      backToWorkBtn.onclick = () => pricingModal.classList.add('hidden');
+      pricingModal.onclick = (e) => { if (e.target === pricingModal) pricingModal.classList.add('hidden'); };
+      lockWorkspaceBtn.onclick = () => {
+        stopRecording();
+        isUnlocked = false;
+        safeRemove(UNLOCK_KEY);
+        pricingModal.classList.add('hidden');
+        accessCodeInput.value = '';
+        syncUnlockUI();
+        showToast('Workspace locked on this browser.');
+      };
+
+      // Workspace Handlers
+      toggleSidebarBtn.onclick = () => sidebar.classList.toggle('hidden');
+      searchDraftsInput.oninput = (e) => { searchQuery = e.target.value; renderDraftList(); };
+
+      draftTitleInput.oninput = (e) => {
+        const d = getActive();
+        d.title = e.target.value;
+        d.updatedAt = Date.now();
+        saveDrafts();
+        renderDraftList();
+      };
+
+      transcriptInput.oninput = (e) => {
+        const d = getActive();
+        d.transcript = e.target.value;
+        if (d.title === 'Untitled Draft' && countWords(d.transcript) >= 4) d.title = deriveTitle(d.transcript);
+        d.updatedAt = Date.now();
+        saveDrafts();
+        renderAll();
+      };
+
+      newDraftBtn.onclick = () => {
+        stopRecording();
+        const fresh = { id: 'draft_' + Date.now(), title: 'Untitled Draft', transcript: '', template: getActive().template, updatedAt: Date.now() };
+        drafts.unshift(fresh);
+        activeId = fresh.id;
+        saveDrafts();
+        renderAll();
+        showToast('New draft created.');
+      };
+
+      sampleBtn.onclick = loadSample;
+
+      clearBtn.onclick = () => {
+        stopRecording();
+        const d = getActive();
+        d.transcript = '';
+        d.title = 'Untitled Draft';
+        d.updatedAt = Date.now();
+        saveDrafts();
+        renderAll();
+        showToast('Transcript cleared.');
+      };
+
+      document.querySelectorAll('[data-template]').forEach(btn => {
+        btn.onclick = () => {
+          const d = getActive();
+          d.template = btn.dataset.template;
+          d.updatedAt = Date.now();
+          saveDrafts();
+          renderAll();
+        };
+      });
+
+      viewPreviewBtn.onclick = () => { viewMode = 'preview'; viewPreviewBtn.classList.add('active'); viewRawBtn.classList.remove('active'); renderAll(); };
+      viewRawBtn.onclick = () => { viewMode = 'raw'; viewRawBtn.classList.add('active'); viewPreviewBtn.classList.remove('active'); renderAll(); };
+
+      copyBtn.onclick = async () => {
+        const d = getActive();
+        const out = formatOutput(d.transcript, d.template, d.title);
+        if (!out) return showToast('Nothing to copy yet.');
+        try { await navigator.clipboard.writeText(out); showToast('Formatted output copied to clipboard.'); }
+        catch (e) { showToast('Copy unavailable in this browser.'); }
+      };
+
+      exportMdBtn.onclick = () => {
+        const d = getActive();
+        const out = formatOutput(d.transcript, d.template, d.title);
+        if (!out) return showToast('Add or record a transcript first.');
+        const fname = slug(d.title) + '-' + TEMPLATE_META[d.template].suffix + '.md';
+        downloadFile(out + '\n', fname, 'text/markdown');
+        showToast('Exported ' + fname);
+      };
+
+      exportTxtBtn.onclick = () => {
+        const d = getActive();
+        const out = formatOutput(d.transcript, d.template, d.title);
+        if (!out) return showToast('Add or record a transcript first.');
+        const plain = out.replace(/^#{1,6}\s+/gm, '').replace(/^- \[ \] /gm, '[ ] ').replace(/^- /gm, '• ');
+        const fname = slug(d.title) + '-' + TEMPLATE_META[d.template].suffix + '.txt';
+        downloadFile(plain + '\n', fname, 'text/plain');
+        showToast('Downloaded ' + fname);
+      };
+
+      mobInputTab.onclick = () => {
+        paneInput.classList.remove('mob-hidden');
+        paneOutput.classList.add('mob-hidden');
+        mobInputTab.className = 'btn btn-dark';
+        mobOutputTab.className = 'btn';
+      };
+      mobOutputTab.onclick = () => {
+        paneOutput.classList.remove('mob-hidden');
+        paneInput.classList.add('mob-hidden');
+        mobOutputTab.className = 'btn btn-dark';
+        mobInputTab.className = 'btn';
+      };
+
+      // Speech Recognition & Waveform
+      const SpeechCtor = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechCtor) speechNotice.style.display = 'block';
+
+      function stopRecording() {
+        keepRecording = false;
+        isRecording = false;
+        interimText = '';
+        interimLine.style.display = 'none';
+        recordBtn.textContent = 'Start Recording';
+        recordBtn.classList.remove('recording');
+        recordTimer.style.display = 'none';
+        clearInterval(timerId);
+        if (recognition) { try { recognition.onend = null; recognition.stop(); } catch (e) {} recognition = null; }
+        if (audioStream) { audioStream.getTracks().forEach(t => t.stop()); audioStream = null; }
+        if (audioCtx) { audioCtx.close().catch(() => {}); audioCtx = null; }
+        analyser = null;
+      }
+
+      async function startRecording() {
+        micError.style.display = 'none';
+        if (!SpeechCtor) {
+          micError.textContent = 'Live voice transcription is not supported in this browser. Try Chrome, Edge, or Safari.';
+          micError.style.display = 'block';
+          return;
+        }
+        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+          try {
+            audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) {
+              audioCtx = new Ctx();
+              analyser = audioCtx.createAnalyser();
+              analyser.fftSize = 256;
+              audioCtx.createMediaStreamSource(audioStream).connect(analyser);
+            }
+          } catch (err) {
+            micError.textContent = 'Microphone permission denied. Allow microphone access to dictate live.';
+            micError.style.display = 'block';
+            return;
+          }
+        }
+        try {
+          recognition = new SpeechCtor();
+          recognition.continuous = true;
+          recognition.interimResults = true;
+          recognition.lang = navigator.language || 'en-US';
+          recognition.onresult = (event) => {
+            let finalChunk = '';
+            let interimChunk = '';
+            for (let i = event.resultIndex; i < event.results.length; i++) {
+              const r = event.results[i];
+              if (r.isFinal) finalChunk += r[0].transcript + ' ';
+              else interimChunk += r[0].transcript;
+            }
+            speechPulse = 1;
+            interimText = interimChunk;
+            if (interimChunk) { interimLine.textContent = 'Listening: ' + interimChunk; interimLine.style.display = 'block'; }
+            else interimLine.style.display = 'none';
+            if (finalChunk.trim()) {
+              const d = getActive();
+              const sep = d.transcript && !/\s$/.test(d.transcript) ? ' ' : '';
+              d.transcript = d.transcript + sep + finalChunk.trim();
+              if (d.title === 'Untitled Draft') d.title = deriveTitle(d.transcript);
+              d.updatedAt = Date.now();
+              saveDrafts();
+            }
+            renderAll();
+          };
+          recognition.onerror = (ev) => {
+            if (ev.error === 'not-allowed') {
+              micError.textContent = 'Microphone permission denied.';
+              micError.style.display = 'block';
+              stopRecording();
+            }
+          };
+          recognition.onend = () => { if (keepRecording) { try { recognition.start(); } catch (e) { stopRecording(); } } };
+          keepRecording = true;
+          isRecording = true;
+          recSeconds = 0;
+          timerText.textContent = '00:00';
+          recordBtn.textContent = 'Stop Recording';
+          recordBtn.classList.add('recording');
+          recordTimer.style.display = 'inline-flex';
+          timerId = setInterval(() => {
+            recSeconds++;
+            timerText.textContent = String(Math.floor(recSeconds / 60)).padStart(2, '0') + ':' + String(recSeconds % 60).padStart(2, '0');
+          }, 1000);
+          recognition.start();
+          showToast('Listening live. Speak naturally.');
+        } catch (e) {
+          stopRecording();
+          micError.textContent = 'Could not start speech recognition.';
+          micError.style.display = 'block';
+        }
+      }
+
+      recordBtn.onclick = () => { if (isRecording) { stopRecording(); showToast('Recording stopped and saved.'); } else startRecording(); };
+
+      // Live Canvas Waveform
+      const ctx = canvas.getContext('2d');
+      const bars = 48;
+      const heights = new Float32Array(bars);
+      let phase = 0;
+      function drawWave() {
+        const rect = canvas.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
+          canvas.width = Math.round(rect.width * dpr);
+          canvas.height = Math.round(rect.height * dpr);
+        }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const w = rect.width, h = rect.height;
+        ctx.clearRect(0, 0, w, h);
+        if (w > 0 && h > 0) {
+          const gap = 3;
+          const bw = Math.max(2, (w - gap * (bars - 1)) / bars);
+          const cy = h / 2;
+          const maxH = h - 8;
+          let freq = null;
+          if (analyser && isRecording) {
+            freq = new Uint8Array(analyser.frequencyBinCount);
+            analyser.getByteFrequencyData(freq);
+          }
+          phase += isRecording ? 0.085 : 0.018;
+          speechPulse = Math.max(0, speechPulse * 0.92);
+          const dark = document.documentElement.classList.contains('dark');
+          for (let i = 0; i < bars; i++) {
+            const norm = i / (bars - 1);
+            const env = Math.sin(norm * Math.PI);
+            let target = 3.5 + env * 3;
+            if (isRecording) {
+              if (freq) {
+                const raw = freq[Math.floor(norm * (freq.length * 0.65))] / 255;
+                target = Math.max(4, (Math.max(raw, 0.1 * env) + speechPulse * 0.2) * maxH);
+              } else {
+                target = Math.max(4, (Math.abs(Math.sin(phase * 1.7 + i * 0.35)) * 0.45 + speechPulse * 0.3) * env * maxH);
+              }
+            }
+            heights[i] += (target - heights[i]) * (isRecording ? 0.28 : 0.12);
+            const bh = Math.max(3, Math.min(maxH, heights[i]));
+            ctx.fillStyle = isRecording ? (dark ? '#ef4444' : '#dc2626') : (dark ? 'rgba(148,153,163,0.34)' : 'rgba(94,94,89,0.28)');
+            ctx.beginPath();
+            ctx.roundRect(i * (bw + gap), cy - bh / 2, bw, bh, bw / 2);
+            ctx.fill();
+          }
+        }
+        requestAnimationFrame(drawWave);
+      }
+      requestAnimationFrame(drawWave);
+
+      // Boot
+      syncUnlockUI();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
